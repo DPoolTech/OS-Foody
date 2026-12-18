@@ -1,6 +1,6 @@
 /* Service worker : la page reste utilisable sans réseau (dernier contenu connu).
    Réseau d'abord, cache en secours, donc les mises à jour arrivent dès qu'on est en ligne. */
-const V = "menus-v1";
+const V = "menus-v2";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())

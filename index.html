@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#2d6a4f">
+<meta name="theme-color" content="#faf3ec">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Menus">
@@ -16,12 +16,6 @@
 @media (prefers-color-scheme:dark){:root{--bg:#0f1713;--card:#17221d;--ink:#e8f0ea;--mute:#98ab9f;--line:#2a3a32;--leaf:#6cc29a;--leaf-ink:#0f1a14;--field:#111b16;--note:#1e2d26;--shadow:none}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-header{position:relative;background:var(--hg,linear-gradient(135deg,#1f4d3a,#2d6a4f));color:#fff;border-radius:0 0 30px 30px;padding:calc(env(safe-area-inset-top,0px) + 28px) 20px 62px}
-header>div{max-width:640px;margin:0 auto}
-h1{font:700 2rem/1.15 Georgia,"Times New Roman",serif;margin:0 0 8px;display:flex;align-items:center;gap:12px}
-.logo{display:grid;place-items:center;width:46px;height:46px;flex:none;border-radius:14px;background:rgba(255,255,255,.18);font-size:1.6rem}
-.sub{margin:0;opacity:.92}
-main{position:relative;z-index:1;max-width:640px;margin:-36px auto 0;padding:0 16px calc(env(safe-area-inset-bottom,0px) + 48px)}
 .nav{display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:var(--shadow);margin-bottom:14px}
 .nav .mid{flex:1;text-align:center;font-weight:600;background:none;border:0}
 .nav .arr{width:44px;height:44px;padding:0;font-size:1.4rem;line-height:1}
@@ -29,6 +23,17 @@ button,.btn{font:inherit;border:1px solid var(--line);background:var(--card);col
 button.main,.btn.main{background:var(--leaf);color:var(--leaf-ink);border-color:var(--leaf);font-weight:600}
 button:disabled{opacity:.35;cursor:default}
 :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+header{width:min(100%,608px);margin:0 auto}
+body.wide header{width:min(100%,1088px)}
+@media (min-width:672px){header{margin-top:16px}header img{border-radius:28px!important}}
+header img{display:block;width:100%;height:auto;aspect-ratio:2.4/1;object-fit:cover;object-position:center;border-radius:0 0 28px 28px;background:#f3e7dc}
+@media (min-width:640px){header img{aspect-ratio:2216/709}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sub{text-align:center;color:var(--mute);font-weight:600;margin:14px 0 12px}
+main{max-width:640px;margin:0 auto;padding:0 16px 8px}
+.foot{text-align:center;padding:8px 16px calc(env(safe-area-inset-bottom,0px) + 28px)}
+.foot a{display:inline-block;color:var(--mute);font-size:.85rem;text-decoration:none;padding:12px 18px;border-radius:999px}
+.foot a:hover,.foot a:focus-visible{background:var(--note);color:var(--ink)}
 @keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .day{display:grid;grid-template-columns:58px 1fr;gap:14px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--a);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:var(--shadow);animation:up .4s both;animation-delay:calc(var(--n)*45ms)}
 @media (prefers-reduced-motion:reduce){.day{animation:none}}
@@ -63,7 +68,6 @@ details.midi summary{cursor:pointer;color:var(--mute);font-size:.9rem;padding:4p
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .shop{margin:8px 0 14px;text-align:center}
 .bye{text-align:center;color:var(--mute);margin:22px 0 0}
-.adm{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:14px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;font-size:.95rem;text-decoration:none;opacity:.28;transition:opacity .2s}.adm:hover,.adm:focus-visible{opacity:1}.adm.on{opacity:.9;background:rgba(255,255,255,.2)}
 .edit{text-align:center;margin:10px 0 0;font-size:.9rem}
 details.set{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:14px 0}
 details.set summary{cursor:pointer;font-weight:600}
@@ -75,7 +79,7 @@ details.set a{display:inline-block;margin-top:10px;color:var(--leaf)}
 .seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px;margin-bottom:12px;box-shadow:var(--shadow)}
 .seg button{border:0;background:none;border-radius:999px;padding:7px 18px}
 .seg button.on{background:var(--leaf);color:var(--leaf-ink);font-weight:600}
-body.wide main,body.wide header>div{max-width:1120px}
+body.wide main{max-width:1120px}
 .mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
 .mh{text-align:center;font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);padding:4px 0}
 .mc{min-height:120px;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--a);border-radius:14px;padding:8px 10px;box-shadow:var(--shadow);overflow:hidden}
@@ -89,15 +93,18 @@ body.wide main,body.wide header>div{max-width:1120px}
 .mnote{margin-top:4px;font-size:.78rem;color:var(--mute);line-height:1.3}
 @media (max-width:760px){.mgrid{grid-template-columns:1fr}.mh{display:none}.mc.out{display:none}.mc{min-height:0}.mn .wd{display:inline}}
 @page{size:landscape;margin:10mm}
-@media print{.adm,.nav,.seg,.edit,.tonight,#msg,.logo{display:none!important}body{background:#fff;color:#000}header{background:none!important;color:#000;padding:0 0 8px;border-radius:0}main{margin:0;max-width:none;padding:0}.mc{box-shadow:none;break-inside:avoid;opacity:1!important}}
+@media print{header,.foot,.nav,.seg,.edit,.tonight,#msg{display:none!important}body{background:#fff;color:#000}.sub{font-size:1.3rem;color:#000;margin:0 0 8px}main{margin:0;max-width:none;padding:0}.mc{box-shadow:none;break-inside:avoid;opacity:1!important}}
 </style>
 </head>
 <body>
-<header><a id="adm" class="adm" href="#edition" title="Administration" aria-label="Administration">🔒</a><div><h1><span class="logo" aria-hidden="true">🥘</span><span id="t">Menus de la semaine</span></h1><p class="sub" id="sub"></p></div></header>
+<header><img src="banniere-1600.jpg" srcset="banniere-800.jpg 800w, banniere-1600.jpg 1600w, banniere-2216.jpg 2216w" sizes="(min-width:1136px) 1088px, (min-width:672px) 608px, 100vw" width="1600" height="512" alt="OS Foody : mon planning repas pour une semaine gourmande !"></header>
 <main>
+<h1 class="sr" id="t">Menus de la semaine</h1>
+<p class="sub" id="sub"></p>
 <div id="app"></div>
 <p id="msg" role="status"></p>
 </main>
+<footer class="foot"><a id="adm" href="#edition">🔒 Administration</a></footer>
 <script>
 /* Dépôt GitHub. Sur une adresse github.io, il est détecté automatiquement.
    Sinon (Cloudflare, domaine perso…), remplace les deux A_REMPLIR. */
@@ -108,18 +115,6 @@ const SEMAINES_GARDEES=26;
 const JOURS=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
 const COULEURS=["#5b8def","#36b37e","#f2a33a","#e8618c","#8e6bd8","#26b5c7","#e5694c"];
 const TITRE="Menus de la semaine";
-
-/* En-tête selon la saison (désactivable dans les réglages) */
-const SAISONS={
- base:{logo:"🥘",bg:"radial-gradient(circle at 88% 18%,rgba(255,255,255,.2),transparent 38%),radial-gradient(circle at 8% 115%,rgba(244,185,66,.4),transparent 46%),linear-gradient(135deg,#1f4d3a,#2d6a4f 60%,#3b8765)"},
- noel:{logo:"🎄",bg:"radial-gradient(circle,rgba(255,255,255,.6) 1.6px,transparent 2.2px) 0 0/52px 52px,radial-gradient(circle,rgba(255,255,255,.35) 1.1px,transparent 1.7px) 22px 26px/34px 34px,linear-gradient(135deg,#7a1f2b,#a3283a 48%,#245c45)"},
- hiver:{logo:"❄️",bg:"radial-gradient(circle at 88% 18%,rgba(255,255,255,.22),transparent 40%),linear-gradient(135deg,#1c3557,#2f5f93 60%,#4d82b8)"},
- printemps:{logo:"🌷",bg:"radial-gradient(circle at 12% 110%,rgba(240,130,170,.45),transparent 46%),radial-gradient(circle at 90% 15%,rgba(255,255,255,.22),transparent 38%),linear-gradient(135deg,#25623f,#3f8f5a 60%,#69b07a)"},
- ete:{logo:"☀️",bg:"radial-gradient(circle at 90% 12%,rgba(255,224,130,.5),transparent 40%),linear-gradient(135deg,#9a3a08,#b94f12 60%,#c4601a)"},
- automne:{logo:"🍂",bg:"radial-gradient(circle at 88% 18%,rgba(255,200,120,.3),transparent 40%),linear-gradient(135deg,#5c331a,#8f4f24 60%,#b0702f)"}
-};
-function saison(){const d=new Date(),n=(d.getMonth()+1)*100+d.getDate();
-  if(n>=1201||n<=105)return SAISONS.noel;if(n<=319)return SAISONS.hiver;if(n<=620)return SAISONS.printemps;if(n<=922)return SAISONS.ete;return SAISONS.automne}
 
 /* Icône du plat, choisie d'après les mots du nom de la recette */
 const ICONES=[[/poulet|volaille|dinde|canard|nuggets/,"🍗"],[/boeuf|steak|burger|hache|bolo|bourguignon/,"🥩"],[/porc|jambon|saucisse|lardon|bacon|chorizo/,"🥓"],[/poisson|saumon|cabillaud|thon|colin|crevette|moule|truite/,"🐟"],[/pate|spaghetti|tagliatelle|lasagne|penne|macaroni|ravioli|carbonara|gnocchi/,"🍝"],[/riz|risotto|curry|sushi|poke|paella/,"🍚"],[/pizza|tarte|quiche|flammekueche|feuillete/,"🍕"],[/soupe|veloute|potage|bouillon/,"🍲"],[/salade|taboule/,"🥗"],[/gratin|pomme de terre|patate|puree|hachis|tartiflette|raclette|fondue/,"🧀"],[/oeuf|omelette|frittata/,"🍳"],[/taco|wrap|burrito|fajita|kebab/,"🌮"],[/crepe|galette|pancake/,"🥞"],[/sandwich|croque|panini/,"🥪"],[/legume|ratatouille|courgette|brocoli|chou|epinard|champignon/,"🥦"]];
@@ -269,11 +264,8 @@ async function partager(){
 
 function head(){
   const a=$("#adm");
-  if(a){a.textContent=EDIT?"✏️":(ls.get(TK)?"🔓":"🔒");a.classList.toggle("on",EDIT);a.title=EDIT?"Mode édition":"Administration";a.href=EDIT?"#":"#edition"}
+  if(a){a.textContent=EDIT?"← Quitter l’administration":(ls.get(TK)?"🔓 Administration":"🔒 Administration");a.href=EDIT?"#":"#edition"}
   const t=(store.title||"").trim()||TITRE;$("#t").textContent=t;document.title=t;
-  const s=store.saison===false?SAISONS.base:saison();
-  document.documentElement.style.setProperty("--hg",s.bg);
-  const lg=document.querySelector(".logo");if(lg)lg.textContent=s.logo;
 }
 
 /* Blocs d'affichage (lecture) */
@@ -348,11 +340,9 @@ function render(){
     const known=[...recettes().keys()].sort((a,b)=>a.localeCompare(b,"fr"));
     h+='<datalist id="rec">'+known.map(n=>'<option value="'+esc(n)+'">').join("")+'</datalist>';
     h+='<input id="shop" placeholder="🛒 Lien de la liste de courses (facultatif)" value="'+esc(w.shop)+'" inputmode="url" aria-label="Lien de la liste de courses">';
-    h+='<details class="set"><summary>⚙️ Réglages</summary><label for="ti">Nom du document</label><input id="ti" placeholder="'+TITRE+'" value="'+esc(store.title)+'">'
-      +'<label class="chk"><input type="checkbox" id="sa"'+(store.saison===false?"":" checked")+'> En-tête qui change avec la saison</label>'
+    h+='<details class="set"><summary>⚙️ Réglages</summary><label for="ti">Nom du document (onglet du navigateur et partage)</label><input id="ti" placeholder="'+TITRE+'" value="'+esc(store.title)+'">'
       +(GH.owner!=="A_REMPLIR"?'<a href="https://github.com/'+GH.owner+'/'+GH.repo+'/commits/'+GH.branch+'/'+GH.path+'" target="_blank" rel="noopener">📜 Historique des modifications (pour restaurer une version)</a>':"")
       +'</details>';
-    h+='<p class="edit"><a href="#" style="color:var(--mute);text-decoration:none;padding:8px 12px;display:inline-block">← Voir la page</a></p>';
     h+='<div class="actions"><button class="main" id="sv">💾 Enregistrer</button><button id="wa">💬 Prévenir sur WhatsApp</button><button id="out">Se déconnecter</button></div>';
   }else{
     if(w.shop)h+='<p class="shop"><a class="btn" href="'+esc(fixUrl(w.shop))+'" target="_blank" rel="noopener">🛒 Liste de courses</a></p>';
@@ -367,7 +357,6 @@ function render(){
   $("#cp").onclick=copierPrecedente;
   $("#shop").oninput=e=>{wk().shop=e.target.value;markDirty()};
   $("#ti").oninput=e=>{store.title=e.target.value;markDirty();head()};
-  $("#sa").onchange=e=>{store.saison=e.target.checked;markDirty();head()};
   $("#sv").onclick=()=>save();
   $("#out").onclick=()=>{ls.del(TK);render()};
   $("#wa").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent("🍽️ "+((store.title||"").trim()||TITRE)+" : mise à jour ! "+pageUrl()),"_blank");

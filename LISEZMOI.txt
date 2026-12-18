@@ -6,7 +6,8 @@ Fichiers (à mettre tous à la racine du dépôt GitHub) :
   menus.json              les menus (mis à jour tout seul à chaque enregistrement)
   manifest.webmanifest    permet d'ajouter la page à l'écran d'accueil
   sw.js                   permet de l'ouvrir sans réseau
-  icon-192.png, icon-512.png, icon-maskable-512.png, apple-touch-icon.png   icônes
+  banniere-800.jpg, banniere-1600.jpg, banniere-2216.jpg   l'image d'en-tête
+  icon-192.png, icon-512.png, icon-maskable-512.png, apple-touch-icon.png   icônes de l'appli
 
 MISE EN PLACE (une seule fois)
 1. Sur github.com, crée un dépôt PUBLIC (par exemple "menus").
@@ -18,17 +19,17 @@ MISE EN PLACE (une seule fois)
 4. Crée un jeton : GitHub > Settings > Developer settings > Personal access tokens >
    Fine-grained tokens. Choisis UNIQUEMENT ce dépôt, permission "Contents : Read and write".
    (Les libellés peuvent différer un peu.)
-5. Ouvre l'adresse de la page, touche le petit cadenas en haut à droite, colle le jeton.
+5. Ouvre l'adresse de la page, descends tout en bas et touche "🔒 Administration", colle le jeton.
    Il reste dans ton navigateur. À refaire une fois par appareil.
 
 UTILISATION
-- Cadenas : accès à l'édition. Colle le lien Jow d'un jour : le nom de la recette se remplit.
+- "Administration" tout en bas de la page : accès à l'édition. Colle le lien Jow d'un jour : le nom de la recette se remplit.
 - Un nom de recette déjà utilisé propose son lien tout seul (liste déroulante).
 - Flèches haut/bas à gauche d'un jour : échange avec le jour voisin.
 - "Copier la semaine précédente" : reprend les menus de la semaine d'avant.
 - "Midi" sous chaque jour : repas du midi facultatif.
 - Pense à "Enregistrer". La page publique se met à jour 1 à 2 minutes après.
-- Réglages : nom du document, en-tête saisonnier, lien vers l'historique GitHub
+- Réglages : nom du document (titre de l'onglet), lien vers l'historique GitHub
   (chaque enregistrement est une version : tu peux restaurer une ancienne).
 
 POUR MADAME
