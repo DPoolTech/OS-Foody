@@ -1,4 +1,4 @@
-MENUS DE LA SEMAINE - pack GitHub
+OS FOODY - pack GitHub
 =================================
 
 Fichiers (à mettre tous à la racine du dépôt GitHub) :
@@ -7,6 +7,7 @@ Fichiers (à mettre tous à la racine du dépôt GitHub) :
   manifest.webmanifest    permet d'ajouter la page à l'écran d'accueil
   sw.js                   permet de l'ouvrir sans réseau
   banniere-800.jpg, banniere-1600.jpg, banniere-2216.jpg   l'image d'en-tête
+  favicon.ico, favicon-32.png   icône de l'onglet du navigateur
   icon-192.png, icon-512.png, icon-maskable-512.png, apple-touch-icon.png   icônes de l'appli
 
 MISE EN PLACE (une seule fois)
@@ -19,15 +20,19 @@ MISE EN PLACE (une seule fois)
 4. Crée un jeton : GitHub > Settings > Developer settings > Personal access tokens >
    Fine-grained tokens. Choisis UNIQUEMENT ce dépôt, permission "Contents : Read and write".
    (Les libellés peuvent différer un peu.)
-5. Ouvre l'adresse de la page, descends tout en bas et touche "🔒 Administration", colle le jeton.
+5. Ouvre l'adresse de la page, descends en bas de la page et touche "🔒 Admin" (à côté de Partager), colle le jeton.
    Il reste dans ton navigateur. À refaire une fois par appareil.
 
 UTILISATION
-- "Administration" tout en bas de la page : accès à l'édition. Colle le lien Jow d'un jour : le nom de la recette se remplit.
+- "🔒 Admin" en bas de la page, à côté de Partager : accès à l'édition. Colle le lien Jow d'un jour : le nom de la recette se remplit.
 - Un nom de recette déjà utilisé propose son lien tout seul (liste déroulante).
 - Flèches haut/bas à gauche d'un jour : échange avec le jour voisin.
 - "Copier la semaine précédente" : reprend les menus de la semaine d'avant.
 - "Midi" sous chaque jour : repas du midi facultatif.
+- Boutons 🍴 Restaurant, 🥡 À emporter, 🥂 Invités, 🥘 Restes : remplissent un jour sans recette.
+- Page de lecture : carte "Ce soir" avec ligne "Demain", et bilan de la semaine (viande, poisson, légumes…
+  d'après les icônes des plats : indicatif).
+- Impression : la vue Mois s'imprime en paysage, avec la bannière en petit (bouton Imprimer).
 - Pense à "Enregistrer". La page publique se met à jour 1 à 2 minutes après.
 - Réglages : nom du document (titre de l'onglet), lien vers l'historique GitHub
   (chaque enregistrement est une version : tu peux restaurer une ancienne).

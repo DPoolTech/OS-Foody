@@ -1,6 +1,6 @@
 {
-  "name": "Menus de la semaine",
-  "short_name": "Menus",
+  "name": "OS Foody",
+  "short_name": "OS Foody",
   "description": "Planning des repas de la semaine avec liens vers les recettes Jow",
   "lang": "fr",
   "start_url": "./",
