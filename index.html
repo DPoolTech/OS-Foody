@@ -57,13 +57,13 @@ main{max-width:640px;margin:0 auto;padding:0 16px calc(env(safe-area-inset-botto
 .em{font-size:1.5rem;line-height:1.1}
 .empty{color:var(--mute);font-style:italic;font-weight:400}
 .note{margin:12px 0 0;padding:9px 12px;background:var(--note);border-radius:12px;font-size:.95rem;white-space:pre-wrap}
-.tonight{position:relative;overflow:hidden;background:radial-gradient(circle at 100% 0%,color-mix(in srgb,var(--leaf) 20%,transparent),transparent 65%),var(--card);color:var(--ink);border:1px solid color-mix(in srgb,var(--leaf) 28%,var(--line));border-radius:22px;padding:18px 18px 16px;margin-bottom:14px;box-shadow:var(--shadow)}
-.tonight>*{position:relative}.tonight .wm{position:absolute;right:10px;bottom:-4px;font-size:5rem;line-height:1;opacity:.15;transform:rotate(-12deg);pointer-events:none}
-.tl{display:inline-block;font-size:.8rem;font-weight:700;background:var(--leaf);color:var(--leaf-ink);border-radius:999px;padding:3px 12px;margin-bottom:10px}
-.td{font:700 1.45rem/1.25 Georgia,serif;margin:0 0 12px;display:flex;gap:10px;align-items:flex-start}
+.tonight{position:relative;overflow:hidden;background:radial-gradient(circle at 100% 0%,color-mix(in srgb,var(--leaf) 20%,transparent),transparent 65%),var(--card);color:var(--ink);border:1px solid color-mix(in srgb,var(--leaf) 28%,var(--line));border-radius:22px;padding:12px 14px;margin-bottom:12px;box-shadow:var(--shadow);display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.tonight>*{position:relative}.tonight .wm{position:absolute;right:8px;bottom:-10px;font-size:4rem;line-height:1;opacity:.15;transform:rotate(-12deg);pointer-events:none}
+.tl{display:inline-block;font-size:.8rem;font-weight:700;background:var(--leaf);color:var(--leaf-ink);border-radius:999px;padding:2px 10px;margin:0}
+.td{font:700 1.2rem/1.25 Georgia,serif;margin:0;display:flex;gap:8px;align-items:center;flex:1 1 55%}.td .em{font-size:1.3rem}.tonight .pills{margin:0}.tonight .btn{margin:0 0 0 auto;padding:7px 14px;min-height:0;font-size:.9rem}
 .tb{background:var(--leaf);color:var(--leaf-ink);border-color:var(--leaf);font-weight:600}
-.tn{margin:12px 0 0;padding:9px 12px;background:var(--note);border-radius:12px;font-size:.95rem;white-space:pre-wrap}
-.ts{margin:12px 0 0;font-size:.9rem;opacity:.95}.ts a{color:var(--leaf)}.ts{color:var(--mute)}
+.tn{flex:1 1 100%;margin:0;padding:6px 10px;font-size:.85rem!important;background:var(--note);border-radius:12px;font-size:.95rem;white-space:pre-wrap}
+.ts{flex:1 1 100%;margin:0;font-size:.85rem;opacity:.95}.ts a{color:var(--leaf)}.ts{color:var(--mute)}
 input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:7px;resize:vertical}
 input[type=checkbox]{width:auto;margin:0 8px 0 0}
 .qk{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.qk button{padding:5px 11px;font-size:.8rem}
@@ -146,7 +146,7 @@ const extraitUrl=v=>{const m=String(v||"").match(/https?:\/\/[^\s]+/i);return m?
 const blank=()=>({days:JOURS.map(()=>({t:"",u:"",c:""})),shop:""});
 const vide=x=>!x||(!x.t&&!x.u&&!x.c);
 const CUISINIERS=()=>{const c=store.cuisiniers||[];return[(c[0]||"").trim()||"Papa",(c[1]||"").trim()||"Maman"]};
-const HABITUEL=()=>{const n=parseInt(store.convives,10);return n>0?n:4};
+const HABITUEL=()=>{const n=parseInt(store.convives,10);return n>0?n:2};
 function pills(x){
   const r=[],c=CUISINIERS();
   if(x.q==="a")r.push("🧑‍🍳 "+c[0]);else if(x.q==="b")r.push("🧑‍🍳 "+c[1]);else if(x.q==="ab")r.push("🧑‍🍳 Les deux");
@@ -450,7 +450,7 @@ function render(){
     h+='<input id="shop" placeholder="🛒 Lien de la liste de courses (facultatif)" value="'+esc(w.shop)+'" inputmode="url" aria-label="Lien de la liste de courses">';
     h+='<details class="set"><summary>⚙️ Réglages</summary><label for="ti">Nom du document (onglet du navigateur et partage)</label><input id="ti" placeholder="'+TITRE+'" value="'+esc(store.title)+'">'
       +'<label>Qui cuisine : choisis les deux prénoms proposés dans la liste (ex. Sylvain, Océane)</label><div class="qrow"><input id="c1" placeholder="Papa" value="'+esc((store.cuisiniers||[])[0])+'" style="flex:1;margin:0"><input id="c2" placeholder="Maman" value="'+esc((store.cuisiniers||[])[1])+'" style="flex:1;margin:0"></div>'
-      +'<label for="cv">Nombre de convives habituel</label><input id="cv" type="number" min="1" max="30" placeholder="4" value="'+esc(store.convives)+'">'
+      +'<label for="cv">Nombre de convives habituel</label><input id="cv" type="number" min="1" max="30" placeholder="2" value="'+esc(store.convives)+'">'
       +'<button type="button" class="btn" id="bk" style="margin-top:12px">💾 Télécharger une sauvegarde</button> '
       +(GH.owner!=="A_REMPLIR"?'<a href="https://github.com/'+GH.owner+'/'+GH.repo+'/commits/'+GH.branch+'/'+GH.path+'" target="_blank" rel="noopener">📜 Historique des modifications (pour restaurer une version)</a>':"")
       +'</details>';
