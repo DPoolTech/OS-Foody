@@ -45,3 +45,12 @@ LIMITES
 - Le jeton expire (durée choisie à sa création) : la page te le dira, crées-en un nouveau.
 - Les noms tirés des liens Jow n'ont pas d'accents (tu peux les corriger à la main).
 - Le dépôt est public : les menus et liens sont lisibles par qui connaît l'adresse.
+
+
+NOUVEAUTÉS (version 5)
+- 🆕 « Modifié » : sur la page de lecture, les jours changés depuis ta dernière visite sont marqués, et la date de dernière mise à jour s'affiche en bas.
+- 🧑‍🍳 Qui cuisine : choix par repas (Réglages > prénoms, par défaut Papa / Maman).
+- 👥 Convives : nombre par repas, affiché seulement s'il diffère du nombre habituel (Réglages, 4 par défaut).
+- 💾 Sauvegarde : Réglages > « Télécharger une sauvegarde ». Pour restaurer : renomme le fichier en menus.json et remplace celui du dépôt GitHub.
+- 🔠 Texte plus grand : bouton A / A+ / A++ en bas de page (propre à chaque téléphone).
+Mise à jour : remplace simplement index.html et LISEZMOI.txt dans ton dépôt GitHub (menus.json ne change pas).
