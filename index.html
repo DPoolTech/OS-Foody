@@ -57,18 +57,19 @@ main{max-width:640px;margin:0 auto;padding:0 16px calc(env(safe-area-inset-botto
 .em{font-size:1.5rem;line-height:1.1}
 .empty{color:var(--mute);font-style:italic;font-weight:400}
 .note{margin:12px 0 0;padding:9px 12px;background:var(--note);border-radius:12px;font-size:.95rem;white-space:pre-wrap}
-.tonight{background:linear-gradient(135deg,#1c1819,#3a1f28 55%,#c70f3b);color:#fff;border-radius:22px;padding:18px 18px 16px;margin-bottom:14px;box-shadow:var(--shadow)}
-.tl{font-size:.85rem;font-weight:700;opacity:.92;margin-bottom:6px}
+.tonight{position:relative;overflow:hidden;background:radial-gradient(circle at 100% 0%,color-mix(in srgb,var(--leaf) 20%,transparent),transparent 65%),var(--card);color:var(--ink);border:1px solid color-mix(in srgb,var(--leaf) 28%,var(--line));border-radius:22px;padding:18px 18px 16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.tonight>*{position:relative}.tonight .wm{position:absolute;right:10px;bottom:-4px;font-size:5rem;line-height:1;opacity:.15;transform:rotate(-12deg);pointer-events:none}
+.tl{display:inline-block;font-size:.8rem;font-weight:700;background:var(--leaf);color:var(--leaf-ink);border-radius:999px;padding:3px 12px;margin-bottom:10px}
 .td{font:700 1.45rem/1.25 Georgia,serif;margin:0 0 12px;display:flex;gap:10px;align-items:flex-start}
-.tb{background:#f4b942;color:#4a3200;border-color:#f4b942;font-weight:600}
-.tn{margin:12px 0 0;padding:9px 12px;background:rgba(255,255,255,.14);border-radius:12px;font-size:.95rem;white-space:pre-wrap}
-.ts{margin:12px 0 0;font-size:.9rem;opacity:.95}.ts a{color:#fff}
+.tb{background:var(--leaf);color:var(--leaf-ink);border-color:var(--leaf);font-weight:600}
+.tn{margin:12px 0 0;padding:9px 12px;background:var(--note);border-radius:12px;font-size:.95rem;white-space:pre-wrap}
+.ts{margin:12px 0 0;font-size:.9rem;opacity:.95}.ts a{color:var(--leaf)}.ts{color:var(--mute)}
 input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:7px;resize:vertical}
 input[type=checkbox]{width:auto;margin:0 8px 0 0}
 .qk{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.qk button{padding:5px 11px;font-size:.8rem}
 .bil{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:-2px 0 14px}.bil span{font-size:.8rem;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--mute)}
 .pills{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 10px}.pills span{font-size:.8rem;border-radius:999px;padding:2px 10px;background:var(--note);color:var(--ink)}
-.tonight .pills span{background:rgba(255,255,255,.18);color:#fff}
+
 .qrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 8px}.qrow label{display:flex;align-items:center;gap:6px;font-size:.9rem;color:var(--mute)}
 select{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
 .qrow input[type=number]{width:84px;margin:0}
@@ -342,7 +343,7 @@ function tonightCard(){
   if(!main&&!next)return"";
   const x=main||next,mod=main?estModif(iso(monday(now)),(now.getDay()+6)%7):estModif(iso(monday(dem)),(dem.getDay()+6)%7),
     label=(main?(a.soir?"🌙 Ce soir":"☀️ Ce midi"):"📅 Demain")+(mod?" · 🆕 modifié":"");
-  let h='<section class="tonight" aria-label="Aujourd’hui"><div class="tl">'+label+'</div>'
+  let h='<section class="tonight" aria-label="Aujourd’hui"><span class="wm" aria-hidden="true">'+icone(x.t)+'</span><div class="tl">'+label+'</div>'
     +'<p class="td"><span class="em" aria-hidden="true">'+icone(x.t)+'</span><span>'+esc(x.t||"Recette du jour")+'</span></p>'+pillsHtml(x);
   if(x.u)h+='<a class="btn tb" href="'+esc(fixUrl(x.u))+'" target="_blank" rel="noopener">📖 Voir la recette Jow</a>';
   if(x.c)h+='<p class="tn">💬 '+esc(x.c)+'</p>';
@@ -368,6 +369,25 @@ function raccourci(b){
   x.t=b.dataset.q;x.u="";delete x.auto;markDirty();
   const ne=document.querySelector(sel(i,"t",m)),ue=document.querySelector(sel(i,"u",m));
   if(ne)ne.value=x.t;if(ue)ue.value="";
+}
+/* Message WhatsApp : emojis simples (sans variantes ni assemblages) + *gras* / _italique_ */
+function waTexte(){
+  const nom=(store.title||"").trim()||TITRE;
+  let s="\u{1F374} *"+nom+"* : mise à jour !\n"+pageUrl();
+  const now=new Date();
+  for(let k=0;k<7;k++){
+    const d=new Date(now);d.setDate(d.getDate()+k);
+    const wd=store.weeks[iso(monday(d))],x=wd&&wd.days&&wd.days[(d.getDay()+6)%7];
+    if(!x||!(x.t||"").trim())continue;
+    s+="\n\n\u{1F319} *"+(k===0?"Ce soir":k===1?"Demain soir":cap(fmt(d,{weekday:"long",day:"numeric",month:"long"})))+"* : "+x.t.trim();
+    const c=CUISINIERS(),q=x.q==="a"?c[0]:x.q==="b"?c[1]:x.q==="ab"?"Les deux":"";
+    if(q)s+="\n\u{1F464} Cuisine : "+q;
+    const n=parseInt(x.n,10);if(n>0&&n!==HABITUEL())s+="\n\u{1F465} "+n+" personnes";
+    if(x.u)s+="\n\u{1F4D6} Recette : "+fixUrl(x.u);
+    if((x.c||"").trim())s+="\n\u{1F4AC} _"+x.c.trim()+"_";
+    break;
+  }
+  return s;
 }
 function sauvegarde(){
   const blob=new Blob([JSON.stringify(store,null,1)],{type:"application/json"});
@@ -429,7 +449,7 @@ function render(){
     h+='<datalist id="rec">'+known.map(n=>'<option value="'+esc(n)+'">').join("")+'</datalist>';
     h+='<input id="shop" placeholder="🛒 Lien de la liste de courses (facultatif)" value="'+esc(w.shop)+'" inputmode="url" aria-label="Lien de la liste de courses">';
     h+='<details class="set"><summary>⚙️ Réglages</summary><label for="ti">Nom du document (onglet du navigateur et partage)</label><input id="ti" placeholder="'+TITRE+'" value="'+esc(store.title)+'">'
-      +'<label>Qui cuisine : les deux prénoms</label><div class="qrow"><input id="c1" placeholder="Papa" value="'+esc((store.cuisiniers||[])[0])+'" style="flex:1;margin:0"><input id="c2" placeholder="Maman" value="'+esc((store.cuisiniers||[])[1])+'" style="flex:1;margin:0"></div>'
+      +'<label>Qui cuisine : choisis les deux prénoms proposés dans la liste (ex. Sylvain, Océane)</label><div class="qrow"><input id="c1" placeholder="Papa" value="'+esc((store.cuisiniers||[])[0])+'" style="flex:1;margin:0"><input id="c2" placeholder="Maman" value="'+esc((store.cuisiniers||[])[1])+'" style="flex:1;margin:0"></div>'
       +'<label for="cv">Nombre de convives habituel</label><input id="cv" type="number" min="1" max="30" placeholder="4" value="'+esc(store.convives)+'">'
       +'<button type="button" class="btn" id="bk" style="margin-top:12px">💾 Télécharger une sauvegarde</button> '
       +(GH.owner!=="A_REMPLIR"?'<a href="https://github.com/'+GH.owner+'/'+GH.repo+'/commits/'+GH.branch+'/'+GH.path+'" target="_blank" rel="noopener">📜 Historique des modifications (pour restaurer une version)</a>':"")
@@ -455,7 +475,7 @@ function render(){
   $("#bk").onclick=sauvegarde;
   $("#sv").onclick=()=>save();
   $("#out").onclick=()=>{ls.del(TK);render()};
-  $("#wa").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent("🍽️ "+((store.title||"").trim()||TITRE)+" : mise à jour ! "+pageUrl()),"_blank");
+  $("#wa").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent(waTexte()),"_blank");
 }
 function renderMonth(){
   const [y,m]=curM.split("-").map(Number),first=new Date(y,m-1,1,12),last=new Date(y,m,0,12),todayIso=iso(new Date());
