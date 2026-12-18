@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2d6a4f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Menus">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>Menus de la semaine</title>
+<style>
+:root{--bg:#f3f6f4;--card:#fff;--ink:#1c2b24;--mute:#66786f;--line:#dde7e1;--leaf:#2d6a4f;--leaf-ink:#fff;--sun:#f4b942;--sun-ink:#4a3200;--field:#f6f9f7;--note:#eef5f1;--shadow:0 1px 2px rgba(20,40,30,.06),0 6px 18px rgba(20,40,30,.07)}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1713;--card:#17221d;--ink:#e8f0ea;--mute:#98ab9f;--line:#2a3a32;--leaf:#6cc29a;--leaf-ink:#0f1a14;--field:#111b16;--note:#1e2d26;--shadow:none}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{position:relative;background:var(--hg,linear-gradient(135deg,#1f4d3a,#2d6a4f));color:#fff;border-radius:0 0 30px 30px;padding:calc(env(safe-area-inset-top,0px) + 28px) 20px 62px}
+header>div{max-width:640px;margin:0 auto}
+h1{font:700 2rem/1.15 Georgia,"Times New Roman",serif;margin:0 0 8px;display:flex;align-items:center;gap:12px}
+.logo{display:grid;place-items:center;width:46px;height:46px;flex:none;border-radius:14px;background:rgba(255,255,255,.18);font-size:1.6rem}
+.sub{margin:0;opacity:.92}
+main{position:relative;z-index:1;max-width:640px;margin:-36px auto 0;padding:0 16px calc(env(safe-area-inset-bottom,0px) + 48px)}
+.nav{display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:var(--shadow);margin-bottom:14px}
+.nav .mid{flex:1;text-align:center;font-weight:600;background:none;border:0}
+.nav .arr{width:44px;height:44px;padding:0;font-size:1.4rem;line-height:1}
+button,.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:10px 18px;cursor:pointer;text-decoration:none;display:inline-block;line-height:1.2}
+button.main,.btn.main{background:var(--leaf);color:var(--leaf-ink);border-color:var(--leaf);font-weight:600}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.day{display:grid;grid-template-columns:58px 1fr;gap:14px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--a);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:var(--shadow);animation:up .4s both;animation-delay:calc(var(--n)*45ms)}
+@media (prefers-reduced-motion:reduce){.day{animation:none}}
+.day.past{opacity:.55}
+.day.today{border-color:var(--sun);box-shadow:0 0 0 2px var(--sun),var(--shadow)}
+.badge{width:58px;height:66px;border-radius:15px;background:color-mix(in srgb,var(--a) 22%,var(--card));display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.badge span{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--mute);font-weight:600}
+.badge strong{font:700 1.65rem Georgia,serif}
+.today .badge{background:var(--sun);color:var(--sun-ink)}
+.today .badge span{color:var(--sun-ink)}
+.mv{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.mv button{padding:0;width:27px;height:27px;border-radius:50%;font-size:.8rem}
+.tag{display:inline-block;font-size:.74rem;font-weight:700;background:var(--sun);color:var(--sun-ink);border-radius:999px;padding:2px 10px;margin-bottom:6px}
+.ml{font-size:.8rem;font-weight:700;color:var(--mute);margin-bottom:2px}
+.sep{height:1px;background:var(--line);margin:12px 0}
+.dish{font:600 1.2rem/1.3 Georgia,serif;margin:0 0 12px;display:flex;gap:10px;align-items:flex-start}
+.em{font-size:1.5rem;line-height:1.1}
+.empty{color:var(--mute);font-style:italic;font-weight:400}
+.note{margin:12px 0 0;padding:9px 12px;background:var(--note);border-radius:12px;font-size:.95rem;white-space:pre-wrap}
+.tonight{background:linear-gradient(135deg,#1f4d3a,#2d6a4f);color:#fff;border-radius:22px;padding:18px 18px 16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.tl{font-size:.85rem;font-weight:700;opacity:.92;margin-bottom:6px}
+.td{font:700 1.45rem/1.25 Georgia,serif;margin:0 0 12px;display:flex;gap:10px;align-items:flex-start}
+.tb{background:#f4b942;color:#4a3200;border-color:#f4b942;font-weight:600}
+.tn{margin:12px 0 0;padding:9px 12px;background:rgba(255,255,255,.14);border-radius:12px;font-size:.95rem;white-space:pre-wrap}
+.ts{margin:12px 0 0;font-size:.9rem;opacity:.95}.ts a{color:#fff}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:7px;resize:vertical}
+input[type=checkbox]{width:auto;margin:0 8px 0 0}
+.lab{font-size:.8rem;font-weight:700;color:var(--mute);margin:0 0 4px}
+details.midi{margin:2px 0 4px}
+details.midi summary{cursor:pointer;color:var(--mute);font-size:.9rem;padding:4px 0}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.shop{margin:8px 0 14px;text-align:center}
+.bye{text-align:center;color:var(--mute);margin:22px 0 0}
+.adm{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:14px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;font-size:.95rem;text-decoration:none;opacity:.28;transition:opacity .2s}.adm:hover,.adm:focus-visible{opacity:1}.adm.on{opacity:.9;background:rgba(255,255,255,.2)}
+.edit{text-align:center;margin:10px 0 0;font-size:.9rem}
+details.set{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:14px 0}
+details.set summary{cursor:pointer;font-weight:600}
+details.set label{display:block;margin:10px 0 4px;color:var(--mute);font-size:.9rem}
+details.set label.chk{display:flex;align-items:center;color:var(--ink)}
+details.set a{display:inline-block;margin-top:10px;color:var(--leaf)}
+#msg{color:var(--mute);min-height:1.4em;margin-top:12px;text-align:center}
+.login{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px;margin-bottom:12px;box-shadow:var(--shadow)}
+.seg button{border:0;background:none;border-radius:999px;padding:7px 18px}
+.seg button.on{background:var(--leaf);color:var(--leaf-ink);font-weight:600}
+body.wide main,body.wide header>div{max-width:1120px}
+.mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.mh{text-align:center;font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);padding:4px 0}
+.mc{min-height:120px;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--a);border-radius:14px;padding:8px 10px;box-shadow:var(--shadow);overflow:hidden}
+.mc.out{opacity:.45;border-top-color:var(--line)}
+.mc.past{opacity:.7}
+.mc.today{border-color:var(--sun);box-shadow:0 0 0 2px var(--sun),var(--shadow);opacity:1}
+.mn{font:700 1rem Georgia,serif;margin-bottom:4px}
+.mn .wd{display:none;font:600 .75rem system-ui,sans-serif;color:var(--mute);text-transform:uppercase;margin-right:6px}
+.mt{font-size:.9rem;line-height:1.3;font-weight:600;margin-bottom:3px}
+.mt a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--leaf);text-underline-offset:3px}
+.mnote{margin-top:4px;font-size:.78rem;color:var(--mute);line-height:1.3}
+@media (max-width:760px){.mgrid{grid-template-columns:1fr}.mh{display:none}.mc.out{display:none}.mc{min-height:0}.mn .wd{display:inline}}
+@page{size:landscape;margin:10mm}
+@media print{.adm,.nav,.seg,.edit,.tonight,#msg,.logo{display:none!important}body{background:#fff;color:#000}header{background:none!important;color:#000;padding:0 0 8px;border-radius:0}main{margin:0;max-width:none;padding:0}.mc{box-shadow:none;break-inside:avoid;opacity:1!important}}
+</style>
+</head>
+<body>
+<header><a id="adm" class="adm" href="#edition" title="Administration" aria-label="Administration">🔒</a><div><h1><span class="logo" aria-hidden="true">🥘</span><span id="t">Menus de la semaine</span></h1><p class="sub" id="sub"></p></div></header>
+<main>
+<div id="app"></div>
+<p id="msg" role="status"></p>
+</main>
+<script>
+/* Dépôt GitHub. Sur une adresse github.io, il est détecté automatiquement.
+   Sinon (Cloudflare, domaine perso…), remplace les deux A_REMPLIR. */
+const GH={owner:"A_REMPLIR",repo:"A_REMPLIR",branch:"main",path:"menus.json"};
+(function(){const m=location.hostname.match(/^([^.]+)\.github\.io$/i);if(m){GH.owner=m[1];GH.repo=location.pathname.split("/").filter(Boolean)[0]||m[1]+".github.io"}})();
+const SEMAINES_GARDEES=26;
+
+const JOURS=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
+const COULEURS=["#5b8def","#36b37e","#f2a33a","#e8618c","#8e6bd8","#26b5c7","#e5694c"];
+const TITRE="Menus de la semaine";
+
+/* En-tête selon la saison (désactivable dans les réglages) */
+const SAISONS={
+ base:{logo:"🥘",bg:"radial-gradient(circle at 88% 18%,rgba(255,255,255,.2),transparent 38%),radial-gradient(circle at 8% 115%,rgba(244,185,66,.4),transparent 46%),linear-gradient(135deg,#1f4d3a,#2d6a4f 60%,#3b8765)"},
+ noel:{logo:"🎄",bg:"radial-gradient(circle,rgba(255,255,255,.6) 1.6px,transparent 2.2px) 0 0/52px 52px,radial-gradient(circle,rgba(255,255,255,.35) 1.1px,transparent 1.7px) 22px 26px/34px 34px,linear-gradient(135deg,#7a1f2b,#a3283a 48%,#245c45)"},
+ hiver:{logo:"❄️",bg:"radial-gradient(circle at 88% 18%,rgba(255,255,255,.22),transparent 40%),linear-gradient(135deg,#1c3557,#2f5f93 60%,#4d82b8)"},
+ printemps:{logo:"🌷",bg:"radial-gradient(circle at 12% 110%,rgba(240,130,170,.45),transparent 46%),radial-gradient(circle at 90% 15%,rgba(255,255,255,.22),transparent 38%),linear-gradient(135deg,#25623f,#3f8f5a 60%,#69b07a)"},
+ ete:{logo:"☀️",bg:"radial-gradient(circle at 90% 12%,rgba(255,224,130,.5),transparent 40%),linear-gradient(135deg,#9a3a08,#b94f12 60%,#c4601a)"},
+ automne:{logo:"🍂",bg:"radial-gradient(circle at 88% 18%,rgba(255,200,120,.3),transparent 40%),linear-gradient(135deg,#5c331a,#8f4f24 60%,#b0702f)"}
+};
+function saison(){const d=new Date(),n=(d.getMonth()+1)*100+d.getDate();
+  if(n>=1201||n<=105)return SAISONS.noel;if(n<=319)return SAISONS.hiver;if(n<=620)return SAISONS.printemps;if(n<=922)return SAISONS.ete;return SAISONS.automne}
+
+/* Icône du plat, choisie d'après les mots du nom de la recette */
+const ICONES=[[/poulet|volaille|dinde|canard|nuggets/,"🍗"],[/boeuf|steak|burger|hache|bolo|bourguignon/,"🥩"],[/porc|jambon|saucisse|lardon|bacon|chorizo/,"🥓"],[/poisson|saumon|cabillaud|thon|colin|crevette|moule|truite/,"🐟"],[/pate|spaghetti|tagliatelle|lasagne|penne|macaroni|ravioli|carbonara|gnocchi/,"🍝"],[/riz|risotto|curry|sushi|poke|paella/,"🍚"],[/pizza|tarte|quiche|flammekueche|feuillete/,"🍕"],[/soupe|veloute|potage|bouillon/,"🍲"],[/salade|taboule/,"🥗"],[/gratin|pomme de terre|patate|puree|hachis|tartiflette|raclette|fondue/,"🧀"],[/oeuf|omelette|frittata/,"🍳"],[/taco|wrap|burrito|fajita|kebab/,"🌮"],[/crepe|galette|pancake/,"🥞"],[/sandwich|croque|panini/,"🥪"],[/legume|ratatouille|courgette|brocoli|chou|epinard|champignon/,"🥦"]];
+function icone(t){const s=String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();for(const[r,e]of ICONES)if(r.test(s))return e;return"🍽️"}
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+function monday(d){const x=new Date(d);x.setHours(12,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
+const fmt=(d,o)=>d.toLocaleDateString("fr-FR",o);
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const fixUrl=u=>{u=(u||"").trim();return u&&!/^https?:\/\//i.test(u)?"https://"+u:u};
+const extraitUrl=v=>{const m=String(v||"").match(/https?:\/\/[^\s]+/i);return m?m[0]:String(v||"").trim()};
+const blank=()=>({days:JOURS.map(()=>({t:"",u:"",c:""})),shop:""});
+const vide=x=>!x||(!x.t&&!x.u&&!x.c);
+const isEmpty=w=>!w.shop&&w.days.every(d=>vide(d)&&vide(d.m));
+
+/* État */
+const EDIT=location.hash==="#edition";
+const thisWeek=iso(monday(new Date()));
+let store={weeks:{}},cur=thisWeek,dirty=false,sha=null;
+let view=(()=>{try{const v=localStorage.getItem("menus-vue");if(v==="mois"||v==="semaine")return v}catch(e){}return innerWidth>=900?"mois":"semaine"})();
+let curM=iso(new Date()).slice(0,7);
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const norm=v=>{v=v&&typeof v==="object"?v:{};if(!v.weeks)v.weeks={};return v};
+try{store=norm(JSON.parse(ls.get("menus-cache")||"null"))}catch(e){}
+const msg=t=>{$("#msg").textContent=t};
+function markDirty(){if(!dirty){dirty=true;msg("● Modifications non enregistrées")}}
+addEventListener("beforeunload",e=>{if(EDIT&&dirty){e.preventDefault();e.returnValue=""}});
+
+/* Nom de la recette déduit du lien Jow (sans accents, modifiable) */
+function nomDepuisUrl(u){
+  try{
+    const seg=new URL(fixUrl(u)).pathname.split("/").filter(Boolean).pop()||"";
+    const m=seg.match(/^(.+)-[a-z0-9]{16,24}$/i);
+    const s=(m?m[1]:seg).replace(/-+/g," ").trim();
+    return s?s.charAt(0).toUpperCase()+s.slice(1):"";
+  }catch(e){return ""}
+}
+/* Recettes déjà utilisées : nom → dernier lien connu */
+function recettes(){
+  const m=new Map();
+  Object.keys(store.weeks).sort().forEach(k=>store.weeks[k].days.forEach(d=>[d,d.m].forEach(x=>{
+    if(x&&x.t&&x.t.trim()){const n=x.t.trim();m.set(n,x.u||m.get(n)||"")}})));
+  return m;
+}
+const sel=(i,k,m)=>'[data-i="'+i+'"][data-k="'+k+'"]'+(m?'[data-m="m"]':':not([data-m])');
+function mealOf(i,m){const d=wk().days[i];return m?(d.m||(d.m={t:"",u:"",c:""})):d}
+function onField(el){
+  const i=el.dataset.i,k=el.dataset.k,m=el.dataset.m==="m",x=mealOf(i,m);
+  markDirty();
+  if(k==="u"){
+    const clean=extraitUrl(el.value);
+    if(clean!==el.value)el.value=clean;
+    x.u=clean;
+    const nameEl=document.querySelector(sel(i,"t",m)),auto=nomDepuisUrl(clean);
+    if(auto&&nameEl&&(!x.t.trim()||x.t===x.auto)){x.t=auto;x.auto=auto;nameEl.value=auto}
+  }else{
+    x[k]=el.value;
+    if(k==="t"){
+      if(x.auto&&el.value!==x.auto)delete x.auto;
+      const known=recettes().get(el.value.trim());
+      if(known&&!x.u){x.u=known;const ue=document.querySelector(sel(i,"u",m));if(ue)ue.value=known}
+    }
+  }
+}
+
+/* GitHub */
+const TK="menus-gh-token";
+const b64=s=>btoa(unescape(encodeURIComponent(s)));
+const unb64=s=>decodeURIComponent(escape(atob(s.replace(/\s/g,""))));
+const apiUrl="https://api.github.com/repos/"+GH.owner+"/"+GH.repo+"/contents/"+GH.path;
+async function gh(method,body){
+  const h={"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"};
+  const k=ls.get(TK);if(k)h["Authorization"]="Bearer "+k;
+  if(body)h["Content-Type"]="application/json";
+  const r=await fetch(apiUrl+(method==="GET"?"?ref="+encodeURIComponent(GH.branch)+"&t="+Date.now():""),{method,headers:h,body:body?JSON.stringify(body):undefined,cache:"no-store"});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const e=new Error(j.message||("Erreur "+r.status));e.status=r.status;throw e}
+  return j;
+}
+async function load(){
+  try{
+    if(EDIT&&ls.get(TK)){
+      try{const d=await gh("GET");sha=d.sha;store=norm(JSON.parse(unb64(d.content)))}
+      catch(e){if(e.status===404){sha=null;store=norm(null)}else throw e}
+    }else{
+      const r=await fetch("menus.json?t="+Date.now(),{cache:"no-store"});
+      if(r.status===404){store=norm(null)}
+      else if(!r.ok)throw new Error("HTTP "+r.status);
+      else store=norm(await r.json());
+    }
+    dirty=false;ls.set("menus-cache",JSON.stringify(store));msg("");
+  }catch(e){
+    if(e.status===401){ls.del(TK);msg("Jeton refusé ou expiré. Saisis-en un nouveau.")}
+    else msg("Connexion impossible. Dernier planning connu affiché.");
+  }
+}
+function nettoyer(){
+  Object.values(store.weeks).forEach(w=>w.days.forEach(d=>{if(d.m&&vide(d.m))delete d.m}));
+  const keys=Object.keys(store.weeks).filter(k=>k===cur||!isEmpty(store.weeks[k])).sort().slice(-SEMAINES_GARDEES),w={};
+  keys.forEach(k=>w[k]=store.weeks[k]);store.weeks=w;
+}
+async function save(retry){
+  nettoyer();
+  const body={message:"Mise à jour des menus",content:b64(JSON.stringify(store)),branch:GH.branch};
+  if(sha)body.sha=sha;
+  try{
+    msg("Enregistrement…");
+    const d=await gh("PUT",body);sha=d.content&&d.content.sha||sha;
+    dirty=false;ls.set("menus-cache",JSON.stringify(store));
+    msg("Enregistré ✔ La page publique se met à jour d’ici une à deux minutes.");
+  }catch(e){
+    if(e.status===401||e.status===403){ls.del(TK);render();msg("Jeton refusé ou expiré. Saisis-en un nouveau.")}
+    else if((e.status===409||e.status===422)&&!retry){
+      try{const d=await gh("GET");sha=d.sha;await save(true)}catch(x){msg("Enregistrement impossible : "+x.message)}
+    }else msg("Enregistrement impossible : "+e.message);
+  }
+}
+function login(){
+  const v=$("#tk").value.trim();
+  if(!v)return msg("Colle ton jeton GitHub.");
+  ls.set(TK,v);msg("Vérification…");
+  load().then(render);
+}
+
+/* Navigation */
+const wk=()=>store.weeks[cur]||(store.weeks[cur]=blank());
+const start=()=>new Date(cur+"T12:00:00");
+const dayDate=i=>{const d=start();d.setDate(d.getDate()+i);return d};
+function shift(n){const d=start();d.setDate(d.getDate()+n);cur=iso(d);if(!dirty)msg("");render()}
+function shiftM(n){const [y,m]=curM.split("-").map(Number);curM=iso(new Date(y,m-1+n,1,12)).slice(0,7);render()}
+const pageUrl=()=>location.href.split("#")[0];
+const seg=()=>'<div class="seg" role="group" aria-label="Affichage"><button id="vs" class="'+(view==="semaine"?"on":"")+'">Semaine</button><button id="vm" class="'+(view==="mois"?"on":"")+'">Mois</button></div>';
+function setView(v){
+  if(v==="mois"){const d=start();d.setDate(d.getDate()+3);curM=iso(d).slice(0,7)}
+  else{const [y,m]=curM.split("-").map(Number);cur=curM===iso(new Date()).slice(0,7)?thisWeek:iso(monday(new Date(y,m-1,1,12)))}
+  view=v;ls.set("menus-vue",v);msg("");render();
+}
+const bindSeg=()=>{$("#vs").onclick=()=>setView("semaine");$("#vm").onclick=()=>setView("mois")};
+async function partager(){
+  const t=(store.title||"").trim()||TITRE,u=pageUrl();
+  if(navigator.share){try{await navigator.share({title:t,text:"🍽️ "+t,url:u});return}catch(e){if(e&&e.name==="AbortError")return}}
+  try{await navigator.clipboard.writeText(u);msg("Lien copié.")}
+  catch(e){window.open("https://wa.me/?text="+encodeURIComponent("🍽️ "+t+" : "+u),"_blank")}
+}
+
+function head(){
+  const a=$("#adm");
+  if(a){a.textContent=EDIT?"✏️":(ls.get(TK)?"🔓":"🔒");a.classList.toggle("on",EDIT);a.title=EDIT?"Mode édition":"Administration";a.href=EDIT?"#":"#edition"}
+  const t=(store.title||"").trim()||TITRE;$("#t").textContent=t;document.title=t;
+  const s=store.saison===false?SAISONS.base:saison();
+  document.documentElement.style.setProperty("--hg",s.bg);
+  const lg=document.querySelector(".logo");if(lg)lg.textContent=s.logo;
+}
+
+/* Blocs d'affichage (lecture) */
+const lien=(x,txt)=>'<a href="'+esc(fixUrl(x.u))+'" target="_blank" rel="noopener">'+txt+'</a>';
+function mealHtml(x,label){
+  let h=label?'<div class="ml">'+label+'</div>':"";
+  h+=x.t?'<p class="dish"><span class="em" aria-hidden="true">'+icone(x.t)+'</span><span>'+esc(x.t)+'</span></p>':'<p class="dish empty"><span class="em" aria-hidden="true">💤</span><span>Rien de prévu</span></p>';
+  if(x.u)h+='<a class="btn main" href="'+esc(fixUrl(x.u))+'" target="_blank" rel="noopener">📖 Voir la recette Jow</a>';
+  if(x.c)h+='<p class="note">💬 '+esc(x.c)+'</p>';
+  return h;
+}
+function tonightCard(){
+  const now=new Date(),wd=store.weeks[iso(monday(now))],d=wd&&wd.days&&wd.days[(now.getDay()+6)%7];
+  if(!d)return"";
+  const mid=d.m&&(d.m.t||d.m.u)?d.m:null,soir=(d.t||d.u)?d:null,main=soir||mid;
+  if(!main)return"";
+  let h='<section class="tonight" aria-label="Aujourd’hui"><div class="tl">'+(soir?"🌙 Ce soir":"☀️ Ce midi")+'</div>'
+    +'<p class="td"><span class="em" aria-hidden="true">'+icone(main.t)+'</span><span>'+esc(main.t||"Recette du jour")+'</span></p>';
+  if(main.u)h+='<a class="btn tb" href="'+esc(fixUrl(main.u))+'" target="_blank" rel="noopener">📖 Voir la recette Jow</a>';
+  if(main.c)h+='<p class="tn">💬 '+esc(main.c)+'</p>';
+  if(soir&&mid)h+='<p class="ts">☀️ Midi : '+(mid.u?lien(mid,esc(mid.t||"recette")):esc(mid.t))+'</p>';
+  return h+'</section>';
+}
+function fields(i,x,m){
+  const a=' data-i="'+i+'"'+(m?' data-m="m"':''),w=JOURS[i]+(m?" (midi)":" (soir)");
+  return '<input'+a+' data-k="t" list="rec" placeholder="🍽️ Nom de la recette" value="'+esc(x.t)+'" aria-label="Recette du '+w+'">'
+    +'<input'+a+' data-k="u" placeholder="🔗 Lien Jow (le nom se remplit tout seul)" value="'+esc(x.u)+'" aria-label="Lien Jow du '+w+'" inputmode="url">'
+    +'<textarea'+a+' data-k="c" rows="2" placeholder="💬 Commentaire (ex. ajouter du riz, du fromage râpé…)" aria-label="Commentaire du '+w+'">'+esc(x.c)+'</textarea>';
+}
+
+/* Édition : actions */
+function swap(i,s){const d=wk().days,j=i+s;if(j<0||j>6)return;[d[i],d[j]]=[d[j],d[i]];markDirty();render()}
+function copierPrecedente(){
+  const d=start();d.setDate(d.getDate()-7);const prev=store.weeks[iso(d)];
+  if(!prev||isEmpty(prev)){msg("La semaine précédente est vide.");return}
+  const now=store.weeks[cur];
+  if(now&&!isEmpty(now)&&!confirm("Remplacer le contenu de cette semaine par celui de la semaine précédente ?"))return;
+  store.weeks[cur]=JSON.parse(JSON.stringify(prev));
+  dirty=true;render();msg("● Semaine copiée. Pense à enregistrer.");
+}
+
+function render(){
+  head();
+  document.body.classList.toggle("wide",!EDIT&&view==="mois");
+  if(!EDIT&&view==="mois")return renderMonth();
+  const w=store.weeks[cur]||blank(),s=start(),todayIso=iso(new Date());
+  $("#sub").textContent="📅 Du "+fmt(s,{day:"numeric",month:"long"})+" au "+fmt(dayDate(6),{day:"numeric",month:"long"});
+  if(EDIT&&!ls.get(TK)){
+    $("#app").innerHTML='<div class="login"><p>🔐 Pour modifier, colle ton jeton GitHub (il reste dans ce navigateur).</p><input id="tk" type="password" placeholder="github_pat_…" autocomplete="off"><button class="main" id="go">Se connecter</button></div>';
+    $("#go").onclick=login;return;
+  }
+  let h=(EDIT?"":tonightCard()+seg())+'<div class="nav"><button class="arr" id="prev" aria-label="Semaine précédente">‹</button>'
+    +'<button class="mid" id="now">'+(cur===thisWeek?"Cette semaine":"↩ Revenir à aujourd’hui")+'</button>'
+    +'<button class="arr" id="next" aria-label="Semaine suivante">›</button></div>';
+  if(EDIT)h+='<div class="tools"><button id="cp">📋 Copier la semaine précédente</button></div>';
+  w.days.forEach((x,i)=>{
+    const d=dayDate(i),di=iso(d),today=di===todayIso,past=di<todayIso,hasM=!!x.m&&!vide(x.m),hasS=!vide(x);
+    h+='<div class="day'+(today?' today':past?' past':'')+'" style="--a:'+COULEURS[i]+';--n:'+i+'"><div><div class="badge"><span>'+JOURS[i].slice(0,3)+'</span><strong>'+d.getDate()+'</strong></div>';
+    if(EDIT)h+='<div class="mv"><button data-sw="-1" data-i="'+i+'" aria-label="Échanger avec le jour précédent"'+(i===0?" disabled":"")+'>↑</button><button data-sw="1" data-i="'+i+'" aria-label="Échanger avec le jour suivant"'+(i===6?" disabled":"")+'>↓</button></div>';
+    h+='</div><div>';
+    if(EDIT){
+      h+='<div class="lab">🌙 Soir</div>'+fields(i,x,false)
+        +'<details class="midi"'+(hasM?" open":"")+'><summary>☀️ Midi'+(hasM?" (rempli)":"")+'</summary>'+fields(i,x.m||{t:"",u:"",c:""},true)+'</details>';
+    }else{
+      if(today)h+='<span class="tag">⭐ Aujourd’hui</span>';
+      if(hasM){h+=mealHtml(x.m,"☀️ Midi");if(hasS)h+='<div class="sep"></div>'+mealHtml(x,"🌙 Soir")}
+      else h+=mealHtml(x,"");
+    }
+    h+='</div></div>';
+  });
+  if(EDIT){
+    const known=[...recettes().keys()].sort((a,b)=>a.localeCompare(b,"fr"));
+    h+='<datalist id="rec">'+known.map(n=>'<option value="'+esc(n)+'">').join("")+'</datalist>';
+    h+='<input id="shop" placeholder="🛒 Lien de la liste de courses (facultatif)" value="'+esc(w.shop)+'" inputmode="url" aria-label="Lien de la liste de courses">';
+    h+='<details class="set"><summary>⚙️ Réglages</summary><label for="ti">Nom du document</label><input id="ti" placeholder="'+TITRE+'" value="'+esc(store.title)+'">'
+      +'<label class="chk"><input type="checkbox" id="sa"'+(store.saison===false?"":" checked")+'> En-tête qui change avec la saison</label>'
+      +(GH.owner!=="A_REMPLIR"?'<a href="https://github.com/'+GH.owner+'/'+GH.repo+'/commits/'+GH.branch+'/'+GH.path+'" target="_blank" rel="noopener">📜 Historique des modifications (pour restaurer une version)</a>':"")
+      +'</details>';
+    h+='<p class="edit"><a href="#" style="color:var(--mute);text-decoration:none;padding:8px 12px;display:inline-block">← Voir la page</a></p>';
+    h+='<div class="actions"><button class="main" id="sv">💾 Enregistrer</button><button id="wa">💬 Prévenir sur WhatsApp</button><button id="out">Se déconnecter</button></div>';
+  }else{
+    if(w.shop)h+='<p class="shop"><a class="btn" href="'+esc(fixUrl(w.shop))+'" target="_blank" rel="noopener">🛒 Liste de courses</a></p>';
+    h+='<p class="bye">Bon appétit 🍴</p><p class="edit"><button class="btn" id="sh">📤 Partager</button></p>';
+  }
+  $("#app").innerHTML=h;
+  $("#prev").onclick=()=>shift(-7);$("#next").onclick=()=>shift(7);
+  $("#now").onclick=()=>{cur=thisWeek;if(!dirty)msg("");render()};
+  if(!EDIT){bindSeg();$("#sh").onclick=partager;return}
+  document.querySelectorAll("[data-k]").forEach(el=>{el.oninput=()=>onField(el);el.onchange=()=>onField(el)});
+  document.querySelectorAll("[data-sw]").forEach(b=>b.onclick=()=>swap(+b.dataset.i,+b.dataset.sw));
+  $("#cp").onclick=copierPrecedente;
+  $("#shop").oninput=e=>{wk().shop=e.target.value;markDirty()};
+  $("#ti").oninput=e=>{store.title=e.target.value;markDirty();head()};
+  $("#sa").onchange=e=>{store.saison=e.target.checked;markDirty();head()};
+  $("#sv").onclick=()=>save();
+  $("#out").onclick=()=>{ls.del(TK);render()};
+  $("#wa").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent("🍽️ "+((store.title||"").trim()||TITRE)+" : mise à jour ! "+pageUrl()),"_blank");
+}
+function renderMonth(){
+  const [y,m]=curM.split("-").map(Number),first=new Date(y,m-1,1,12),last=new Date(y,m,0,12),todayIso=iso(new Date());
+  $("#sub").textContent="📅 "+cap(fmt(first,{month:"long",year:"numeric"}));
+  let h=tonightCard()+seg()+'<div class="nav"><button class="arr" id="pm" aria-label="Mois précédent">‹</button><button class="mid" id="m0">'+(curM===todayIso.slice(0,7)?"Ce mois-ci":"↩ Revenir à aujourd’hui")+'</button><button class="arr" id="nm" aria-label="Mois suivant">›</button></div>';
+  h+='<div class="mgrid">'+JOURS.map(j=>'<div class="mh">'+j+'</div>').join("");
+  const e=monday(last);e.setDate(e.getDate()+6);
+  const line=(x,pre)=>(x.t||x.u)?'<div class="mt">'+pre+' '+(x.u?lien(x,esc(x.t||"Recette")):esc(x.t))+'</div>':"";
+  for(const d=monday(first);d<=e;d.setDate(d.getDate()+1)){
+    const di=iso(d),out=d.getMonth()!==m-1,k=(d.getDay()+6)%7,wd=store.weeks[iso(monday(d))],x=(wd&&wd.days&&wd.days[k])||{t:"",u:"",c:""},hasM=!!x.m&&!vide(x.m);
+    h+='<div class="mc'+(out?" out":"")+(di===todayIso?" today":(di<todayIso&&!out?" past":""))+'" style="--a:'+COULEURS[k]+'"><div class="mn"><span class="wd">'+JOURS[k].slice(0,3)+'</span>'+d.getDate()+'</div>';
+    if(hasM)h+=line(x.m,"☀️")+line(x,"🌙");else h+=line(x,'<span aria-hidden="true">'+icone(x.t)+'</span>');
+    if(hasM&&x.m.c)h+='<div class="mnote">☀️ '+esc(x.m.c)+'</div>';
+    if(x.c)h+='<div class="mnote">💬 '+esc(x.c)+'</div>';
+    h+='</div>';
+  }
+  h+='</div><p class="edit"><button class="btn" id="pr">🖨️ Imprimer</button> <button class="btn" id="sh">📤 Partager</button></p>';
+  $("#app").innerHTML=h;
+  $("#pm").onclick=()=>shiftM(-1);$("#nm").onclick=()=>shiftM(1);
+  $("#m0").onclick=()=>{curM=todayIso.slice(0,7);render()};
+  $("#pr").onclick=()=>print();$("#sh").onclick=partager;
+  bindSeg();
+}
+addEventListener("hashchange",()=>location.reload());
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});
+render();
+load().then(render);
+</script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+MENUS DE LA SEMAINE - pack GitHub
+=================================
+
+Fichiers (à mettre tous à la racine du dépôt GitHub) :
+  index.html              la page (lecture + administration)
+  menus.json              les menus (mis à jour tout seul à chaque enregistrement)
+  manifest.webmanifest    permet d'ajouter la page à l'écran d'accueil
+  sw.js                   permet de l'ouvrir sans réseau
+  icon-192.png, icon-512.png, icon-maskable-512.png, apple-touch-icon.png   icônes
+
+MISE EN PLACE (une seule fois)
+1. Sur github.com, crée un dépôt PUBLIC (par exemple "menus").
+2. "Add file" puis "Upload files" : dépose tous les fichiers ci-dessus (pas le zip).
+3. Settings > Pages : "Deploy from a branch", branche main, dossier / (root).
+   Au bout de 1 à 2 minutes, GitHub affiche l'adresse de la page.
+   (Sur une adresse github.io, la page trouve toute seule ton dépôt. Sur Cloudflare ou
+   un autre hébergeur, remplace les deux "A_REMPLIR" en haut du script de index.html.)
+4. Crée un jeton : GitHub > Settings > Developer settings > Personal access tokens >
+   Fine-grained tokens. Choisis UNIQUEMENT ce dépôt, permission "Contents : Read and write".
+   (Les libellés peuvent différer un peu.)
+5. Ouvre l'adresse de la page, touche le petit cadenas en haut à droite, colle le jeton.
+   Il reste dans ton navigateur. À refaire une fois par appareil.
+
+UTILISATION
+- Cadenas : accès à l'édition. Colle le lien Jow d'un jour : le nom de la recette se remplit.
+- Un nom de recette déjà utilisé propose son lien tout seul (liste déroulante).
+- Flèches haut/bas à gauche d'un jour : échange avec le jour voisin.
+- "Copier la semaine précédente" : reprend les menus de la semaine d'avant.
+- "Midi" sous chaque jour : repas du midi facultatif.
+- Pense à "Enregistrer". La page publique se met à jour 1 à 2 minutes après.
+- Réglages : nom du document, en-tête saisonnier, lien vers l'historique GitHub
+  (chaque enregistrement est une version : tu peux restaurer une ancienne).
+
+POUR MADAME
+Envoie-lui l'adresse de la page. Sur iPhone : Safari > Partager > "Sur l'écran d'accueil".
+La page affiche en haut le repas du jour avec le lien de la recette.
+
+LIMITES
+- Le jeton expire (durée choisie à sa création) : la page te le dira, crées-en un nouveau.
+- Les noms tirés des liens Jow n'ont pas d'accents (tu peux les corriger à la main).
+- Le dépôt est public : les menus et liens sont lisibles par qui connaît l'adresse.
