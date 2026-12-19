@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#faf3ec">
 <meta name="mobile-web-app-capable" content="yes">
@@ -32,6 +33,7 @@ button.ghost,.btn.ghost{background:transparent;border-color:transparent;color:va
 button:disabled{opacity:.35;cursor:default}
 :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 header{width:min(calc(100% - 32px),608px);margin:12px auto 0}
+header a{display:block;line-height:0;border-radius:inherit}
 body.wide header{width:min(calc(100% - 32px),1088px)}
 @media (min-width:640px){body.wide header img{aspect-ratio:3.6/1;object-position:50% 35%}}
 header img{display:block;width:100%;max-width:100%;height:auto;aspect-ratio:2216/709;object-fit:cover;object-position:center;border-radius:22px;background:#f3e7dc}
@@ -118,7 +120,7 @@ body.wide main{max-width:1120px}
 </style>
 </head>
 <body>
-<header><img src="banniere-1600.jpg" srcset="banniere-800.jpg 800w, banniere-1600.jpg 1600w, banniere-2216.jpg 2216w" sizes="(min-width:1136px) 1088px, (min-width:672px) 608px, 100vw" width="1600" height="512" alt="OS Foody : mon planning repas pour une semaine gourmande !"></header>
+<header><a href="./" id="home" aria-label="Retour à l’accueil"><img src="banniere-1600.jpg" srcset="banniere-800.jpg 800w, banniere-1600.jpg 1600w, banniere-2216.jpg 2216w" sizes="(min-width:1136px) 1088px, (min-width:672px) 608px, 100vw" width="1600" height="512" alt="OS Foody : mon planning repas pour une semaine gourmande !"></a></header>
 <main>
 <h1 class="sr" id="t">OS Foody</h1>
 <p class="sub" id="sub"></p>
@@ -253,6 +255,37 @@ const TK="menus-gh-token";
 const b64=s=>btoa(unescape(encodeURIComponent(s)));
 const unb64=s=>decodeURIComponent(escape(atob(s.replace(/\s/g,""))));
 const apiUrl="https://api.github.com/repos/"+GH.owner+"/"+GH.repo+"/contents/"+GH.path;
+/* Mot de passe : menus.json chiffré (AES-GCM, clé dérivée par PBKDF2) */
+let PW=ls.get("menus-pw")||"",locked=false,bad=false;
+const te=new TextEncoder(),td=new TextDecoder();
+const toB=u=>{let s="";u.forEach(c=>s+=String.fromCharCode(c));return btoa(s)};
+const fromB=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function cle(pw,salt,iter){
+  const k=await crypto.subtle.importKey("raw",te.encode(pw),"PBKDF2",false,["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:iter,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+}
+async function chiffrer(txt,pw){
+  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),iter=250000;
+  const k=await cle(pw,salt,iter),ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},k,te.encode(txt)));
+  return JSON.stringify({v:1,enc:"aes-gcm",iter,salt:toB(salt),iv:toB(iv),data:toB(ct)});
+}
+async function dechiffrer(o,pw){
+  const k=await cle(pw,fromB(o.salt),o.iter);
+  return td.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:fromB(o.iv)},k,fromB(o.data)));
+}
+async function lire(o){
+  if(o&&o.enc){
+    if(!PW){locked=true;return null}
+    try{const s=norm(JSON.parse(await dechiffrer(o,PW)));locked=false;bad=false;return s}
+    catch(e){PW="";ls.del("menus-pw");locked=true;bad=true;return null}
+  }
+  locked=false;return norm(o);
+}
+async function deverrouiller(){
+  const v=$("#pw").value;if(!v)return;
+  PW=v;ls.set("menus-pw",v);bad=false;msg("Vérification…");
+  await load();chargerModifs();render();
+}
 async function gh(method,body){
   const h={"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"};
   const k=ls.get(TK);if(k)h["Authorization"]="Bearer "+k;
@@ -265,13 +298,13 @@ async function gh(method,body){
 async function load(){
   try{
     if(EDIT&&ls.get(TK)){
-      try{const d=await gh("GET");sha=d.sha;store=norm(JSON.parse(unb64(d.content)))}
+      try{const d=await gh("GET");sha=d.sha;const s=await lire(JSON.parse(unb64(d.content)));if(!s)return msg("");store=s}
       catch(e){if(e.status===404){sha=null;store=norm(null)}else throw e}
     }else{
       const r=await fetch("menus.json?t="+Date.now(),{cache:"no-store"});
       if(r.status===404){store=norm(null)}
       else if(!r.ok)throw new Error("HTTP "+r.status);
-      else store=norm(await r.json());
+      else{const s=await lire(await r.json());if(!s)return msg("");store=s}
     }
     dirty=false;ls.set("menus-cache",JSON.stringify(store));msg("");
   }catch(e){
@@ -287,7 +320,7 @@ function nettoyer(){
 }
 async function save(retry){
   nettoyer();
-  const body={message:"Mise à jour des menus",content:b64(JSON.stringify(store)),branch:GH.branch};
+  const brut=JSON.stringify(store),body={message:"Mise à jour des menus",content:b64(PW?await chiffrer(brut,PW):brut),branch:GH.branch};
   if(sha)body.sha=sha;
   try{
     msg("Enregistrement…");
@@ -383,6 +416,7 @@ function raccourci(b){
   if(ne)ne.value=x.t;if(ue)ue.value="";
 }
 /* Message WhatsApp : emojis simples (sans variantes ni assemblages) + *gras* / _italique_ */
+const MOBILE=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
 function waTexte(){
   const nom=(store.title||"").trim()||TITRE;
   let s="\u{1F374} *"+nom+"* : mise à jour !\n"+pageUrl();
@@ -427,6 +461,11 @@ function bilan(w){
 }
 function render(){
   head();
+  if(locked){
+    $("#sub").textContent="";
+    $("#app").innerHTML='<div class="login"><p>🔒 Page protégée : entre le mot de passe.</p>'+(bad?'<p>Mot de passe incorrect.</p>':'')+'<input id="pw" type="password" autocomplete="current-password" placeholder="Mot de passe"><button class="main" id="gopw">Déverrouiller</button></div>';
+    $("#gopw").onclick=deverrouiller;$("#pw").onkeydown=e=>{if(e.key==="Enter")deverrouiller()};return;
+  }
   document.body.classList.toggle("wide",!EDIT&&view==="mois");
   if(!EDIT&&view==="mois")return renderMonth();
   if(!EDIT&&view==="recettes")return renderRecettes();
@@ -465,10 +504,11 @@ function render(){
     h+='<details class="set"><summary>⚙️ Réglages</summary><label for="ti">Nom du document (onglet du navigateur et partage)</label><input id="ti" placeholder="'+TITRE+'" value="'+esc(store.title)+'">'
       +'<label>Qui cuisine : choisis les deux prénoms proposés dans la liste (ex. Sylvain, Océane)</label><div class="qrow"><input id="c1" placeholder="Papa" value="'+esc((store.cuisiniers||[])[0])+'" style="flex:1;margin:0"><input id="c2" placeholder="Maman" value="'+esc((store.cuisiniers||[])[1])+'" style="flex:1;margin:0"></div>'
       +'<label for="cv">Nombre de convives habituel</label><input id="cv" type="number" min="1" max="30" placeholder="2" value="'+esc(store.convives)+'">'
-      +'<button type="button" class="btn" id="bk" style="margin-top:12px">💾 Télécharger une sauvegarde</button> '
+      +'<label for="pwset">🔐 Mot de passe de la page (à donner à madame)</label><input id="pwset" placeholder="Aucun = page publique" value="'+esc(PW)+'" autocomplete="off"><p class="note">Pense à enregistrer : le fichier est alors chiffré dans GitHub.</p>'
+      +'<button type="button" class="btn" id="bk" style="margin-top:12px">💾 Télécharger une sauvegarde</button> <label for="rst" style="display:block;margin-top:12px">📤 Restaurer une sauvegarde (fichier .json)</label><input id="rst" type="file" accept=".json,application/json"> '
       +(GH.owner!=="A_REMPLIR"?'<a href="https://github.com/'+GH.owner+'/'+GH.repo+'/commits/'+GH.branch+'/'+GH.path+'" target="_blank" rel="noopener">📜 Historique des modifications (pour restaurer une version)</a>':"")
       +'</details>';
-    h+='<div class="actions"><button class="main" id="sv">💾 Enregistrer</button><button id="wa">💬 Prévenir sur WhatsApp</button><button id="out">Se déconnecter</button><a class="btn" href="#">← Voir la page</a></div>';
+    h+='<div class="actions"><button class="main" id="sv">💾 Enregistrer</button><button id="wa">'+(MOBILE?"💬 Prévenir sur WhatsApp":"📋 Copier le message WhatsApp")+'</button><button id="out">Se déconnecter</button><a class="btn" href="#">← Voir la page</a></div>';
   }else{
     if(w.shop)h+='<p class="shop"><a class="btn" href="'+esc(fixUrl(w.shop))+'" target="_blank" rel="noopener">🛒 Liste de courses</a></p>';
     h+='<p class="bye">Bon appétit 🍴</p>'+majHtml()+'<p class="edit"><button class="btn" id="sh">📤 Partager</button> '+zoomBtn()+' '+adm()+'</p>';
@@ -488,9 +528,20 @@ function render(){
   $("#c1").oninput=majNoms;$("#c2").oninput=majNoms;
   $("#cv").oninput=e=>{store.convives=e.target.value;markDirty()};
   $("#bk").onclick=sauvegarde;
+  $("#pwset").oninput=e=>{PW=e.target.value.trim();PW?ls.set("menus-pw",PW):ls.del("menus-pw");markDirty()};
+  $("#rst").onchange=async e=>{
+    const f=e.target.files[0];if(!f)return;
+    try{const o=JSON.parse(await f.text());if(o.enc)return msg("Cette sauvegarde est chiffrée : utilise la version téléchargée depuis les Réglages.");
+      store=norm(o);dirty=true;render();msg("● Sauvegarde chargée. Clique sur Enregistrer pour la publier.")}
+    catch(x){msg("Fichier illisible.")}
+  };
   $("#sv").onclick=()=>save();
   $("#out").onclick=()=>{ls.del(TK);render()};
-  $("#wa").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent(waTexte()),"_blank");
+  $("#wa").onclick=async()=>{
+    const txt=waTexte(),ouvrir=()=>window.open("https://wa.me/?text="+encodeURIComponent(txt),"_blank");
+    if(MOBILE)return ouvrir();
+    try{await navigator.clipboard.writeText(txt);msg("📋 Message copié ! Ouvre WhatsApp et colle-le (Ctrl+V).")}catch(e){ouvrir()}
+  };
 }
 function listeRecettes(){
   const sa=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(),q=sa(rq.trim());
@@ -588,6 +639,11 @@ function renderMonth(){
 }
 addEventListener("hashchange",()=>location.reload());
 if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});
+$("#home").onclick=e=>{
+  e.preventDefault();
+  if(EDIT){location.hash="";return}
+  cur=thisWeek;curM=iso(new Date()).slice(0,7);view="semaine";ls.set("menus-vue","semaine");msg("");render();scrollTo(0,0);
+};
 render();
 load().then(()=>{chargerModifs();render()});
 </script>
