@@ -107,6 +107,7 @@ details.set a{display:inline-block;margin-top:10px;color:var(--leaf)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 12px;font-size:.85rem}.chip.on{background:var(--leaf);color:var(--leaf-ink);border-color:var(--leaf)}
 .rc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:10px;box-shadow:var(--shadow)}.rt{display:flex;gap:8px;align-items:center;font:700 1.1rem/1.25 Georgia,serif;margin-bottom:8px;overflow-wrap:anywhere}.rt .fv{margin-left:auto}
 .rc .pills{margin:0 0 8px}.rc .note{margin:0 0 8px}
+.chips.sec{margin-bottom:10px}
 .rrow{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}.rrow .qrow{margin:6px 0 0}
 #rs{width:100%;box-sizing:border-box;margin-bottom:10px}.rempty{text-align:center;color:var(--mute);margin:24px 0}
 .seg button.on{background:var(--leaf);color:var(--leaf-ink);font-weight:600}
@@ -322,6 +323,7 @@ async function load(){
 }
 function nettoyer(){
   store.maj=new Date().toISOString();
+  archiverCatalogue();
   Object.values(store.weeks).forEach(w=>w.days.forEach(d=>{if(d.m&&vide(d.m))delete d.m}));
   const keys=Object.keys(store.weeks).filter(k=>k===cur||!isEmpty(store.weeks[k])).sort().slice(-SEMAINES_GARDEES),w={};
   keys.forEach(k=>w[k]=store.weeks[k]);store.weeks=w;
@@ -551,6 +553,55 @@ function render(){
     try{await navigator.clipboard.writeText(txt);msg("📋 Message copié ! Ouvre WhatsApp et colle-le (Ctrl+V).")}catch(e){ouvrir()}
   };
 }
+/* Catalogue Jow : alimenté automatiquement par le planning (recettes Jow réellement planifiées) */
+const sansAccent=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const cleU=u=>{try{const x=new URL(fixUrl(u));return(x.hostname.replace(/^www\./,"")+x.pathname).replace(/\/+$/,"").toLowerCase()}catch(e){return String(u).trim().toLowerCase()}};
+const estJow=u=>{try{return/(^|\.)jow\./i.test(new URL(fixUrl(u)).hostname)}catch(e){return false}};
+function occurrences(){
+  const m=new Map();
+  const add=(u,t,d)=>{if(!u||!estJow(u))return;const k=cleU(u);let e=m.get(k);if(!e){e={t:"",u:fixUrl(u),d:new Set()};m.set(k,e)}if(t&&String(t).trim())e.t=String(t).trim();e.d.add(d)};
+  Object.values(store.catalogue||{}).forEach(c=>(c.d||[]).forEach(d=>add(c.u,c.t,d)));
+  Object.keys(store.weeks).sort().forEach(k=>store.weeks[k].days.forEach((x,i)=>{
+    const dt=new Date(k+"T12:00:00");dt.setDate(dt.getDate()+i);const ds=iso(dt);
+    add(x.u,x.t,ds+"s");if(x.m)add(x.m.u,x.m.t,ds+"m");
+  }));
+  return m;
+}
+function catalogue(){
+  const today=iso(new Date());
+  return[...occurrences().values()].map(e=>{
+    const d=[...e.d].filter(s=>s.slice(0,10)<=today).sort();
+    return{t:e.t||nomDepuisUrl(e.u)||"Recette Jow",u:e.u,n:d.length,last:d.length?d[d.length-1].slice(0,10):""};
+  }).filter(e=>e.n>0);
+}
+function archiverCatalogue(){
+  const today=iso(new Date()),o={};
+  occurrences().forEach((e,k)=>{const d=[...e.d].filter(s=>s.slice(0,10)<today).sort();if(d.length)o[k]={t:e.t,u:e.u,d}});
+  store.catalogue=o;
+}
+let rsec="perso",rtri="top";
+const secHtml=()=>'<div class="chips sec"><button class="chip'+(rsec==="perso"?" on":"")+'" data-sec="perso">📚 Mes recettes</button><button class="chip'+(rsec==="jow"?" on":"")+'" data-sec="jow">🥕 Catalogue Jow</button></div>';
+const bindSec=()=>document.querySelectorAll("[data-sec]").forEach(b=>b.onclick=()=>{rsec=b.dataset.sec;rq="";renderRecettes()});
+function listeCatalogue(){
+  const q=sansAccent(rq.trim()),jours=e=>(Date.now()-new Date(e.last+"T12:00:00"))/864e5;
+  let l=catalogue().filter(e=>!q||sansAccent(e.t).includes(q));
+  if(rtri==="top")l.sort((a,b)=>b.n-a.n||b.last.localeCompare(a.last));
+  else if(rtri==="rec")l.sort((a,b)=>b.last.localeCompare(a.last));
+  else l=l.filter(e=>jours(e)>=30).sort((a,b)=>a.last.localeCompare(b.last));
+  if(!l.length)return'<p class="rempty">'+(catalogue().length?(rtri==="old"?"Rien d’oublié : tout a été cuisiné récemment.":"Aucune recette ne correspond."):"Le catalogue se remplit tout seul avec les recettes Jow que tu planifies.")+'</p>';
+  return l.map(e=>'<article class="rc"><div class="rt"><span class="em" aria-hidden="true">'+icone(e.t)+'</span><span>'+esc(e.t)+'</span></div>'
+    +'<div class="pills"><span>🔁 '+e.n+(e.n>1?" fois":" fois")+'</span><span>🕒 '+esc(new Date(e.last+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"}))+'</span></div>'
+    +'<a class="btn main" href="'+esc(e.u)+'" target="_blank" rel="noopener">📖 Voir la recette</a></article>').join("");
+}
+function renderCatalogue(){
+  const tris=[["top","🔝 Les plus cuisinées"],["rec","🕒 Récentes"],["old","💤 À ressortir"]];
+  $("#app").innerHTML=seg()+secHtml()+'<input id="rs" type="search" placeholder="🔎 Chercher dans le catalogue…" value="'+esc(rq)+'" aria-label="Chercher dans le catalogue">'
+    +'<div class="chips">'+tris.map(c=>'<button class="chip'+(rtri===c[0]?" on":"")+'" data-tri="'+c[0]+'">'+c[1]+'</button>').join("")+'</div>'
+    +'<div id="rl">'+listeCatalogue()+'</div>'+majHtml()+'<p class="edit"><button class="btn" id="sh">📤 Partager</button> '+zoomBtn()+' '+adm()+'</p>';
+  bindSeg();bindSec();$("#sh").onclick=partager;$("#zm").onclick=cycleZoom;
+  $("#rs").oninput=e=>{rq=e.target.value;$("#rl").innerHTML=listeCatalogue()};
+  document.querySelectorAll("[data-tri]").forEach(b=>b.onclick=()=>{rtri=b.dataset.tri;renderCatalogue()});
+}
 function listeRecettes(){
   const sa=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(),q=sa(rq.trim());
   const l=REP().filter(r=>{
@@ -570,13 +621,14 @@ function listeRecettes(){
 }
 function renderRecettes(){
   $("#sub").textContent="📚 Nos recettes";
+  if(rsec==="jow")return renderCatalogue();
   const l=REP(),sites=[...new Set(l.map(r=>siteDe(r.u)).filter(Boolean))].sort(),tags=[...new Set(l.flatMap(tagsDe).map(s=>s.toLowerCase()))].sort();
   const chips=[["","Toutes"]].concat(l.some(r=>r.f)?[["fav","❤️ Favoris"]]:[],sites.map(s=>["s:"+s,"🌐 "+s]),tags.map(x=>["t:"+x,"#"+x]));
   if(rf&&!chips.some(c=>c[0]===rf))rf="";
-  $("#app").innerHTML=seg()+'<input id="rs" type="search" placeholder="🔎 Chercher une recette…" value="'+esc(rq)+'" aria-label="Chercher une recette">'
+  $("#app").innerHTML=seg()+secHtml()+'<input id="rs" type="search" placeholder="🔎 Chercher une recette…" value="'+esc(rq)+'" aria-label="Chercher une recette">'
     +'<div class="chips">'+chips.map(c=>'<button class="chip'+(rf===c[0]?" on":"")+'" data-f="'+esc(c[0])+'">'+esc(c[1])+'</button>').join("")+'</div>'
     +'<div id="rl">'+listeRecettes()+'</div>'+majHtml()+'<p class="edit"><button class="btn" id="sh">📤 Partager</button> '+zoomBtn()+' '+adm()+'</p>';
-  bindSeg();$("#sh").onclick=partager;$("#zm").onclick=cycleZoom;
+  bindSeg();bindSec();$("#sh").onclick=partager;$("#zm").onclick=cycleZoom;
   $("#rs").oninput=e=>{rq=e.target.value;$("#rl").innerHTML=listeRecettes()};
   document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{rf=b.dataset.f;renderRecettes()});
 }
@@ -587,7 +639,7 @@ function repEdit(){
     +'<label for="ru">Ajouter une recette (colle le lien)</label><input id="ru" inputmode="url" placeholder="🔗 Lien (Jow, Marmiton, 750g…)">'
     +'<input id="rt" placeholder="🍽️ Nom de la recette"><input id="rg" placeholder="🏷️ Étiquettes séparées par des virgules (dessert, rapide…)">'
     +'<textarea id="rn" rows="2" placeholder="💬 Note (facultatif)"></textarea>'
-    +'<div class="qrow"><button type="button" class="btn main" id="ra">➕ Ajouter</button><button type="button" class="btn" id="ri">📥 Importer depuis le planning</button></div>';
+    +'<div class="qrow"><button type="button" class="btn main" id="ra">➕ Ajouter</button><button type="button" class="btn" id="ri">📥 Importer depuis le planning</button><button type="button" class="btn" id="rj">🥕 Importer le catalogue Jow</button></div>';
   REP().forEach(r=>{
     const a=' data-rid="'+esc(r.id)+'"';
     h+='<div class="rrow"><input'+a+' data-rk="t" value="'+esc(r.t)+'" aria-label="Nom"><input'+a+' data-rk="u" value="'+esc(r.u)+'" placeholder="Lien" inputmode="url" aria-label="Lien">'
@@ -611,6 +663,11 @@ function repBind(){
     const have=new Set(REP().map(r=>r.t.trim().toLowerCase()));let n=0;
     recettes().forEach((u,t)=>{if(!have.has(t.toLowerCase())){REP().push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t,u,tags:"",c:"",f:0});have.add(t.toLowerCase());n++}});
     if(n)markDirty();repOpen=true;render();msg(n?"● "+n+" recette(s) importée(s). Pense à enregistrer.":"Tout est déjà dans le répertoire.");
+  };
+  $("#rj").onclick=()=>{
+    const have=new Set(REP().map(r=>cleU(r.u||"")));let n=0;
+    catalogue().forEach(e=>{if(!have.has(cleU(e.u))){REP().push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:e.t,u:e.u,tags:"jow",c:"",f:0});have.add(cleU(e.u));n++}});
+    if(n)markDirty();repOpen=true;render();msg(n?"● "+n+" recette(s) Jow ajoutée(s) au répertoire. Pense à enregistrer.":"Tout le catalogue est déjà dans ton répertoire.");
   };
   document.querySelectorAll("[data-rk]").forEach(el=>el.oninput=()=>{const r=R(el.dataset.rid);if(!r)return;r[el.dataset.rk]=el.dataset.rk==="u"?extraitUrl(el.value):el.value;markDirty()});
   document.querySelectorAll("[data-fav]").forEach(b=>b.onclick=()=>{const r=R(b.dataset.fav);r.f=r.f?0:1;markDirty();repOpen=true;render()});
